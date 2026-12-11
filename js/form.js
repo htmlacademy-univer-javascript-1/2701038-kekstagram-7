@@ -1,3 +1,4 @@
+
 import {initScale, resetScale} from './scale.js';
 import {initEffects, resetEffects} from './effects.js';
 import {sendData} from './api.js';
@@ -14,6 +15,11 @@ const cancelButton = uploadForm.querySelector('.img-upload__cancel');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const commentTextarea = uploadForm.querySelector('.text__description');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+
+// Запоминаем адрес изображения-заглушки, чтобы возвращать его при сбросе
+const defaultPreviewSrc = previewImage.src;
 
 let pristine = null;
 
@@ -33,10 +39,28 @@ const validateHashtagsUnique = (value) => {
 
 const validateCommentLength = (value) => value.length <= COMMENT_MAX_LENGTH;
 
-// При любом сбросе формы возвращает масштаб, эффекты и валидацию в исходное состояние
+// Подставляет выбранный файл в основное превью и в превью эффектов
+const setPreviewImage = (file) => {
+  const objectUrl = URL.createObjectURL(file);
+  previewImage.src = objectUrl;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${objectUrl}")`;
+  });
+};
+
+// Возвращает превью к изображению-заглушке
+const resetPreview = () => {
+  previewImage.src = defaultPreviewSrc;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
+};
+
+// При любом сбросе формы возвращает масштаб, эффекты, превью и валидацию в исходное состояние
 const onFormReset = () => {
   resetScale();
   resetEffects();
+  resetPreview();
   pristine.reset();
 };
 
@@ -62,9 +86,12 @@ const onUploadKeydown = (evt) => {
 };
 
 const onFileInputChange = () => {
-  if (fileInput.files.length > 0) {
-    openUploadForm();
+  const file = fileInput.files[0];
+  if (!file) {
+    return;
   }
+  setPreviewImage(file);
+  openUploadForm();
 };
 
 const blockSubmitButton = () => {
