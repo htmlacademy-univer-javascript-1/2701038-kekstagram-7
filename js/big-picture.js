@@ -1,7 +1,9 @@
+import {isEscPressed} from './utils.js';
+
 const COMMENTS_PER_PORTION = 5;
 
 const bigPictureElement = document.querySelector('.big-picture');
-const bigPictureImage = bigPictureElement.querySelector('.big-picture__img img');
+const bigPictureImageElement = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
 const socialCommentsElement = bigPictureElement.querySelector('.social__comments');
 const socialCaptionElement = bigPictureElement.querySelector('.social__caption');
@@ -13,6 +15,7 @@ const cancelButtonElement = bigPictureElement.querySelector('.big-picture__cance
 // Состояние текущего окна: комментарии открытой фотографии и сколько уже показано
 let currentComments = [];
 let shownCommentsCount = 0;
+let onDocumentKeydown;
 
 // Создаёт DOM-элемент одного комментария
 const createCommentElement = (comment) => {
@@ -38,10 +41,12 @@ const createCommentElement = (comment) => {
 // Показывает очередную порцию из 5 комментариев и обновляет счётчик
 const renderCommentsPortion = () => {
   const nextComments = currentComments.slice(shownCommentsCount, shownCommentsCount + COMMENTS_PER_PORTION);
+  const commentsFragment = document.createDocumentFragment();
 
   nextComments.forEach((comment) => {
-    socialCommentsElement.append(createCommentElement(comment));
+    commentsFragment.append(createCommentElement(comment));
   });
+  socialCommentsElement.append(commentsFragment);
 
   shownCommentsCount += nextComments.length;
   shownCommentCountElement.textContent = shownCommentsCount;
@@ -57,20 +62,14 @@ const renderCommentsPortion = () => {
 const closeBigPicture = () => {
   bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
-};
-
-// Закрывает окно по Esc, только если оно сейчас открыто
-const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape' && !bigPictureElement.classList.contains('hidden')) {
-    evt.preventDefault();
-    closeBigPicture();
-  }
+  document.removeEventListener('keydown', onDocumentKeydown);
 };
 
 // Открывает окно и заполняет его данными конкретной фотографии
 const showBigPicture = (photo) => {
-  bigPictureImage.src = photo.url;
-  bigPictureImage.alt = photo.description;
+  const isBigPictureHidden = bigPictureElement.classList.contains('hidden');
+  bigPictureImageElement.src = photo.url;
+  bigPictureImageElement.alt = photo.description;
   likesCountElement.textContent = photo.likes;
   socialCaptionElement.textContent = photo.description;
 
@@ -83,12 +82,21 @@ const showBigPicture = (photo) => {
 
   renderCommentsPortion();
 
+  if (isBigPictureHidden) {
+    onDocumentKeydown = (evt) => {
+      if (isEscPressed(evt)) {
+        evt.preventDefault();
+        closeBigPicture();
+      }
+    };
+    document.addEventListener('keydown', onDocumentKeydown);
+  }
+
   bigPictureElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
 };
 
 cancelButtonElement.addEventListener('click', closeBigPicture);
 commentsLoaderElement.addEventListener('click', renderCommentsPortion);
-document.addEventListener('keydown', onDocumentKeydown);
 
 export {showBigPicture};

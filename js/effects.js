@@ -8,12 +8,12 @@ const EFFECTS = {
   heat: {filter: 'brightness', range: {min: 1, max: 3}, start: 3, step: 0.1, unit: ''}
 };
 
-const effectLevelContainer = document.querySelector('.img-upload__effect-level');
-const effectLevelValue = document.querySelector('.effect-level__value');
+const effectLevelContainerElement = document.querySelector('.img-upload__effect-level');
+const effectLevelValueElement = document.querySelector('.effect-level__value');
 const sliderElement = document.querySelector('.effect-level__slider');
-const previewImage = document.querySelector('.img-upload__preview img');
-const effectRadios = document.querySelectorAll('.effects__radio');
-const noneRadio = document.querySelector('#effect-none');
+const previewImageElement = document.querySelector('.img-upload__preview img');
+const effectRadiosElements = document.querySelectorAll('.effects__radio');
+const noneRadioElement = document.querySelector('#effect-none');
 
 let currentEffect = 'none';
 
@@ -24,8 +24,8 @@ const onSliderUpdate = (values, handle) => {
   }
   const value = Number(values[handle]);  // ← добавили Number()
   const effect = EFFECTS[currentEffect];
-  previewImage.style.filter = `${effect.filter}(${value}${effect.unit})`;
-  effectLevelValue.value = value;
+  previewImageElement.style.filter = `${effect.filter}(${value}${effect.unit})`;
+  effectLevelValueElement.value = value;
 };
 
 // Переключает эффект и сбрасывает уровень до начального (100%)
@@ -34,13 +34,13 @@ const switchEffect = (effectName) => {
   const effect = EFFECTS[effectName];
 
   if (effect.filter === null) {
-    effectLevelContainer.classList.add('hidden');
-    previewImage.style.filter = '';
-    effectLevelValue.value = '';
+    effectLevelContainerElement.classList.add('hidden');
+    previewImageElement.style.filter = '';
+    effectLevelValueElement.value = '';
     return;
   }
 
-  effectLevelContainer.classList.remove('hidden');
+  effectLevelContainerElement.classList.remove('hidden');
   sliderElement.noUiSlider.updateOptions({
     range: effect.range,
     start: effect.start,
@@ -51,7 +51,7 @@ const switchEffect = (effectName) => {
 const onEffectChange = (evt) => switchEffect(evt.target.value);
 
 const resetEffects = () => {
-  noneRadio.checked = true;
+  noneRadioElement.checked = true;
   switchEffect('none');
 };
 
@@ -65,8 +65,8 @@ const initEffects = () => {
 
   sliderElement.noUiSlider.on('update', onSliderUpdate);
 
-  effectRadios.forEach((radio) => {
-    radio.addEventListener('change', onEffectChange);
+  effectRadiosElements.forEach((radioElement) => {
+    radioElement.addEventListener('change', onEffectChange);
   });
 
   resetEffects();

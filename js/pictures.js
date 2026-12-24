@@ -10,12 +10,14 @@ const Filter = {
 
 const RANDOM_PHOTOS_COUNT = 10;
 
-const picturesContainer = document.querySelector('.pictures');
-const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
-const imgFilters = document.querySelector('.img-filters');
-const imgFiltersForm = imgFilters.querySelector('.img-filters__form');
+const picturesContainerElement = document.querySelector('.pictures');
+const pictureTemplateElement = document.querySelector('#picture').content.querySelector('.picture');
+const imageFiltersElement = document.querySelector('.img-filters');
+const imageFiltersFormElement = imageFiltersElement.querySelector('.img-filters__form');
+const imageFilterButtonsElements = imageFiltersFormElement.querySelectorAll('.img-filters__button');
 
 let photos = [];
+let discussedPhotos = [];
 let currentFilter = Filter.DEFAULT;
 let debounceTimeout;
 
@@ -24,8 +26,8 @@ const compareComments = (photoA, photoB) => photoB.comments.length - photoA.comm
 
 // Возвращает массив из 10 случайных неповторяющихся фотографий
 const getRandomPhotos = () => {
-  const shuffled = photos.slice().sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, RANDOM_PHOTOS_COUNT);
+  const shuffledPhotos = photos.slice().sort(() => Math.random() - 0.5);
+  return shuffledPhotos.slice(0, RANDOM_PHOTOS_COUNT);
 };
 
 // Возвращает отфильтрованный массив для текущего фильтра
@@ -34,17 +36,18 @@ const getFilteredPhotos = () => {
     case Filter.RANDOM:
       return getRandomPhotos();
     case Filter.DISCUSSED:
-      return photos.slice().sort(compareComments);
+      return discussedPhotos;
     default:
       return photos.slice();
   }
 };
 
 const createPictureElement = (photo) => {
-  const pictureElement = pictureTemplate.cloneNode(true);
+  const pictureElement = pictureTemplateElement.cloneNode(true);
+  const pictureImageElement = pictureElement.querySelector('.picture__img');
 
-  pictureElement.querySelector('.picture__img').src = photo.url;
-  pictureElement.querySelector('.picture__img').alt = photo.description;
+  pictureImageElement.src = photo.url;
+  pictureImageElement.alt = photo.description;
   pictureElement.querySelector('.picture__likes').textContent = photo.likes;
   pictureElement.querySelector('.picture__comments').textContent = photo.comments.length;
 
@@ -57,7 +60,7 @@ const createPictureElement = (photo) => {
 };
 
 const removePictures = () => {
-  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
+  picturesContainerElement.querySelectorAll('.picture').forEach((pictureElement) => pictureElement.remove());
 };
 
 const renderPictures = () => {
@@ -67,12 +70,12 @@ const renderPictures = () => {
   getFilteredPhotos().forEach((photo) => {
     fragment.append(createPictureElement(photo));
   });
-  picturesContainer.append(fragment);
+  picturesContainerElement.append(fragment);
 };
 
 // Debounce: откладывает перерисовку на RENDER_DELAY мс,
 // сбрасывая таймер при каждом новом клике
-const onFilterChange = (evt) => {
+const onFilterClick = (evt) => {
   if (!evt.target.classList.contains('img-filters__button')) {
     return;
   }
@@ -84,8 +87,8 @@ const onFilterChange = (evt) => {
   currentFilter = evt.target.id;
 
   // Переключаем активный класс у кнопок
-  imgFiltersForm.querySelectorAll('.img-filters__button').forEach((button) => {
-    button.classList.toggle('img-filters__button--active', button.id === currentFilter);
+  imageFilterButtonsElements.forEach((buttonElement) => {
+    buttonElement.classList.toggle('img-filters__button--active', buttonElement.id === currentFilter);
   });
 
   clearTimeout(debounceTimeout);
@@ -95,9 +98,10 @@ const onFilterChange = (evt) => {
 // Заполняет внутренний массив и отрисовывает миниатюры
 const initPictures = (loadedPhotos) => {
   photos = loadedPhotos;
+  discussedPhotos = photos.slice().sort(compareComments);
   renderPictures();
-  imgFilters.classList.remove('img-filters--inactive');
-  imgFiltersForm.addEventListener('click', onFilterChange);
+  imageFiltersElement.classList.remove('img-filters--inactive');
+  imageFiltersFormElement.addEventListener('click', onFilterClick);
 };
 
 export {initPictures};

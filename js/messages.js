@@ -1,11 +1,13 @@
+import {isEscPressed} from './utils.js';
+
 // Показывает сообщение из шаблона #success или #error
 const showMessage = (type) => {
-  const template = document.querySelector(`#${type}`);
-  const messageElement = template.content.querySelector(`.${type}`).cloneNode(true);
-  const button = messageElement.querySelector(`.${type}__button`);
+  const templateElement = document.querySelector(`#${type}`);
+  const messageElement = templateElement.content.querySelector(`.${type}`).cloneNode(true);
+  const buttonElement = messageElement.querySelector(`.${type}__button`);
 
   function onKeydown(evt) {
-    if (evt.key === 'Escape') {
+    if (isEscPressed(evt)) {
       evt.stopPropagation();
       closeMessage();
     }
@@ -22,7 +24,7 @@ const showMessage = (type) => {
     }
   };
 
-  button.addEventListener('click', closeMessage);
+  buttonElement.addEventListener('click', closeMessage);
   messageElement.addEventListener('click', onOutsideClick);
   document.addEventListener('keydown', onKeydown, true);
 
@@ -34,11 +36,11 @@ const showErrorMessage = () => showMessage('error');
 
 // Сообщение об ошибке загрузки данных (дизайн свой, по ТЗ 4.2)
 const showLoadErrorMessage = () => {
-  const errorBlock = document.createElement('div');
-  errorBlock.classList.add('data-error');
-  errorBlock.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:20px;background:#c0392b;color:#fff;text-align:center;font-size:18px;z-index:100;';
-  errorBlock.textContent = 'Не удалось загрузить фотографии. Обновите страницу или попробуйте позже.';
-  document.body.append(errorBlock);
+  const errorBlockElement = document.createElement('div');
+  errorBlockElement.classList.add('data-error');
+  errorBlockElement.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:20px;background:#c0392b;color:#fff;text-align:center;font-size:18px;z-index:100;';
+  errorBlockElement.textContent = 'Не удалось загрузить фотографии. Обновите страницу или попробуйте позже.';
+  document.body.append(errorBlockElement);
 };
 
 export {showSuccessMessage, showErrorMessage, showLoadErrorMessage};
